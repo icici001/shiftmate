@@ -518,7 +518,7 @@ html[data-theme='warm'] .hero-tip{color:rgba(255,255,255,.5)}
 <div class="help-mask" id="helpMask">
   <div class="help-box">
     <div class="help-h">倒班助手 · 使用说明</div>
-    <div class="help-sub">轮班 · 天气 · 黄历 · 上班闹钟 · 双击卡片随时打开</div>
+    <div class="help-sub">轮班 · 天气 · 黄历 · 上班闹钟 · 双击卡片随时打开 · v3.9</div>
     <div class="help-body">
 
     <div class="help-sec">
@@ -553,7 +553,8 @@ html[data-theme='warm'] .hero-tip{color:rgba(255,255,255,.5)}
 
     <div class="help-sec">
       <div class="help-t">六、换手机、怕丢设置</div>
-      <div class="help-p">「导出文件」会把设置存成 JSON 放到手机「下载/倒班助手」里；新手机装好后用「导入文件」选回来即可。也可以在设置里填 GitHub Token 做云端备份／恢复。</div>
+      <div class="help-p">「导出文件」会把设置存成 JSON 放到手机「下载/倒班助手」里；新手机装好后用「导入文件」选回来即可。<br>
+      也可以用 GitHub Token 做云端备份：备份后设置会存进你自己的私有 Gist；换新手机时填同一个 Token 点「云端恢复」，会自动找到最新的那份备份拉回来。</div>
     </div>
 
     <div class="help-sec">
@@ -1711,6 +1712,7 @@ async function cloudBackup(silent){
   const el = document.getElementById('ghToken');
   const token = ((el && el.value) || st.token || '').trim();
   if (token) ghSet({ token: token });
+  if (!cfg.shifts || !cfg.shifts.length) { if (!silent) toast('还没设班次，先点一次「保存并铺满日历」再备份'); return; }
   const payload = backupPayload();
   const body = {
     description: '倒班助手 · 轮班设置备份',
@@ -1728,10 +1730,24 @@ async function cloudBackup(silent){
     if (!silent) toast(ghError(e));
   }
 }
+async function findBackupGist(){
+  const list = await ghFetch('/gists?per_page=100');
+  const arr = Array.isArray(list) ? list : [];
+  const cands = arr.filter(function (g) {
+    return g && g.files && g.files['shiftmate-backup.json'] && /倒班助手|shiftmate/i.test(g.description || '');
+  });
+  cands.sort(function (a, b) { return new Date(b.updated_at || 0) - new Date(a.updated_at || 0); });
+  return cands[0] || null;
+}
 async function cloudRestore(){
-  const st = ghState();
-  if (!st.gistId) { toast('本机还没有备份，请先备份一次'); return; }
+  let st = ghState();
   try {
+    if (!st.gistId) {
+      const g = await findBackupGist();
+      if (!g) { toast('这个账号下没有找到备份，请先在本机点一次「备份」'); return; }
+      ghSet({ gistId: g.id });
+      st = ghState();
+    }
     const res = await ghFetch('/gists/' + st.gistId, { method: 'GET' });
     const files = res.files || {};
     const f = files['shiftmate-backup.json'] || files[Object.keys(files)[0]];
