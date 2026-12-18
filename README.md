@@ -1,4 +1,4 @@
-# 倒班助手 ShiftMate 3.8
+# 倒班助手 ShiftMate 3.9
 
 轮班日历 App：按轮班规则铺满每天的班序色块，配上天气图标与法定节假日 / 调休标记；点日期看天气、黄历、假期详情；设置里配轮班天数、班序颜色与首班起始日，按规则用笑脸标出建议休班窗口。
 
@@ -7,11 +7,11 @@
 | 文件 | 说明 |
 | --- | --- |
 | `index.html` | 单文件 App 全部源码，浏览器直接打开即可用，也是 APK 里 WebView 加载的页面 |
-| `倒班助手-3.8.apk` | Android 安装包，versionCode 28 / versionName 3.8，minSdk 21，targetSdk 33 |
+| `倒班助手-3.9.apk` | Android 安装包，versionCode 29 / versionName 3.9，minSdk 21，targetSdk 33 |
 
 在线版：https://icici001.github.io/shiftmate/
 
-## 3.8 功能
+## 3.9 功能
 
 - 日历 7 列等宽，白班 / 上夜 / 下夜 / 休 四类色块，标出二十四节气
 - 法定假与调休分开标注：真法定假标红「假」（元旦 1 天、春节除夕至初三 4 天、清明当天、劳动 5/1–5/2、端午、中秋、国庆 10/1–10/3）；假期内其余日子标金色「调」，补班日标「补班」
@@ -19,15 +19,22 @@
 - 当日蓝色描边；双击日期进详情，左右滑动切天，含天气 / 黄历 / 假期信息卡
 - 天气走 Open-Meteo，内置辽宁城市库，默认辽阳
 - 三套主题
-- 导出 / 导入配置文件，导出走原生保存到「下载/倒班助手」
 - 原生全屏闹钟：锁屏可弹出，大按钮「关闭闹钟」「5 分钟后」
 - 双击顶部卡片查看使用说明
 
+## 云备份（GitHub Gist）
+
+1. 在 GitHub 生成一个有 `gist` 权限的 Token（Settings → Developer settings → Personal access tokens）
+2. App 里 → 设置 → 云备份 → 粘 Token → 点「备份」，会存进你自己的私有 Gist
+3. **换新手机**：同一处填同一个 Token，点「云端恢复」，会自动在账号里找到最新的那份备份并拉回（不再依赖本机记录的 Gist ID）
+
+说明：Token 只存本机；没设班次时不允许备份，避免生成空记录。
+
 ## 安装与权限
 
-1. 下载 `倒班助手-3.8.apk` 安装，同签名可直接覆盖旧版
+1. 下载 `倒班助手-3.9.apk` 安装，同签名可直接覆盖旧版，设置不丢
 2. 打开 App → 设置页 →「闹钟权限」，逐项开启：闹钟和提醒、通知、全屏通知、电池不限制
 
 ## 技术说明
 
-单文件 HTML + WebView 壳，手工 aapt2 / d8 / zipalign / apksigner 打包，包名 `com.shiftmate.app`；农历与黄历基于 lunar-javascript 内联，节假日表内置 2025–2027；配置可云备份到 GitHub Gist。
+单文件 HTML + WebView 壳，手工 aapt2 / d8 / zipalign / apksigner 打包，包名 `com.shiftmate.app`；农历与黄历基于 lunar-javascript 内联，节假日表内置 2025–2027。
